@@ -176,7 +176,7 @@
   <article class="post">
     <p class="kicker">Overview // 总览帖</p>
     <h1>Grok Bot 调研：五款常驻智能体里，最早出发的那个</h1>
-    <p class="meta">发布于 2026-12-02 · 最后更新 2026-12-02 · 调研范围：GitHub 公开仓库 + xAI 官方文档（docs.x.ai） · 入选项目 30 个（另附同名区分与未证实清单）</p>
+    <p class="meta">发布于 2026-12-02 · 最后更新 2026-12-02 · 调研范围：GitHub 公开仓库 + xAI 官方文档（docs.x.ai） · 入选项目 40 个（另附同名区分与未证实清单）</p>
 
     <p class="lede">先把最容易搞混的事说清：<strong>Grok Bot 不是 Grok 聊天机器人</strong>。Grok 是对话式 AI 助手，在 grok.com、App 和 X 里跟你聊天问答；Grok Bot 是 xAI 的智能体产品——官方文档称之为「your proactive AI teammate」（你的主动型 AI 队友）：你给具名 Bot 派多步骤任务，它在云端一台真实电脑上独立干活，干完回来请示。按第三方整理口径，它于 2026-08-11 进入 Beta，是本站五款常驻智能体产品里上线最早的一个（Meta Muse 2026-09-08、Manus Cue 2026-09-28、OpenAI Dots 2026-09-29、字节小豆 2026-11-24）。本文基于 2026-12-02 对 GitHub 的检索与 xAI 官方文档直读，梳理它的产品身份、机制与社区生态；凡未经官方页面核实的数字，文末单列未证实清单。</p>
 
@@ -212,7 +212,7 @@
     <p>本站对 GitHub 官方组织 org:xai-org 做了定向盘点（2026-12-02）：组织里有 grok-build（Grok Build 编程智能体，28,042★）、grok-1（Grok 聊天模型的开源权重，52,257★）、x-algorithm（X 推荐算法，34,477★）、grok-prompts（聊天助手与 X 上 @grok 的提示词，4,725★）、官方 SDK 与 plugin-marketplace 等——<strong>没有任何 Grok Bot 仓库</strong>。Grok Bot 本体闭源，官方信息只存在于 docs.x.ai 文档站与产品内。这一节的空缺本身就是本帖的一个核心事实，与 Cue、Dots 两站的结论相同：常驻智能体这一波里，官方开源的只有 Muse 的设备 SDK 一家。</p>
 
     <h2>五、社区生态三大类概览</h2>
-    <p><strong>对接 / 桥接类（1 个）</strong>：Grok Bot 没有公开 API，唯一的对接项目 <a href="scriptedalchemy-grok-bot-cli.html">grok-bot-cli</a>（204★）骑在官方桌面 App 之上，在终端里管理 Bot、群组与消息。类虽小，位置独一无二。</p>
+    <p><strong>对接 / 桥接类（11 个）</strong>：Grok Bot 没有公开 API，最早的对接项目 <a href="scriptedalchemy-grok-bot-cli.html">grok-bot-cli</a>（204★）骑在官方桌面 App 之上，在终端里管理 Bot、群组与消息。同日的「类似仓库」专项补录（对照 Muse 生态的多账号管理器与本地工作台两类形态）又补上 10 个（NO.031–NO.040），恰好聚成两簇：一簇是多账号与额度管理——<a href="ronglecat-grok-bot-cli.html">RongleCat 的 grok-bot-cli</a> 一个列表管全部账号、<a href="kargatharaakash-grok-bot-usage.html">gbu</a> 与 <a href="kargatharaakash-grok-bot-mcp.html">grok-bot-mcp</a> 把多账号用量做成人看与 agent 读的两种接口、<a href="kuk-888-cursor-account-manager.html">cursor-account-manager</a> 在 Cursor 侧切号并把 Grok Bot 额度做成可路由的资源；另一簇是本地部署与自备额度——<a href="jroth1111-grokbot-byok.html">grokbot-BYOK</a> 与 <a href="enderzcx-grok-bot-switch.html">grok-bot-switch</a> 把推理切到自己的 API、<a href="b-nnett-grok-bot-0.18-reconstructed.html">0.18 重构版</a>（3,567★）干脆把桌面 App 本体拆开重写。这一簇的存在说明：随高价订阅分发的 Grok Bot，正在被社区往「账号可管理、额度可自备」的方向掰。</p>
     <p><strong>技能 / 玩法 / 聚合类（21 个）</strong>：从给 agent 装联网能力的 <a href="eze-is-web-access.html">web-access</a>（9,508★），到自述源自官方团队 72 小时直播搭建的 <a href="unicodef1wn-grokbot-field-notes.html">田野笔记</a>，再到收录数千条 x.ai/bot 公开分享的两个目录与中文配方库 <a href="sit-in-awesome-grokbot-playbooks.html">awesome-grokbot-playbooks</a>。这一类证明 Grok Bot 的「分享页」生态已经成形：用户把 Bot 的成果页公开出来，社区再把它们编成可搜索的索引。2026-12-02 的 awesome 专项补录又一次印证了这一点：新补的 9 个项目（NO.017–NO.025）全部是目录与模板——从 6,300 余条的模板大全 <a href="cs68614-hash-awesome-grokbot-templates.html">awesome-grokbot-templates</a>、双语精选 <a href="ronglecat-awesome-grok-bot.html">RongleCat/awesome-grok-bot</a>（528★），到跨平台的组织架构图 <a href="serenakeyitan-agent-org-chart.html">agent-org-chart</a>，目录本身成了这个生态增长最快的一层。同日的每日复查又补入 5 个（NO.026–NO.030）：让 Grok Bot 用上本机电脑的 <a href="waishnav-devspace.html">DevSpace</a>、跨 agent 共享记忆的 <a href="eugeniughelbur-obsidian-second-brain.html">obsidian-second-brain</a>、Obsidian 官方技能合集 <a href="obsidianmd-obsidian-skills.html">obsidian-skills</a>（55,655★），以及两份技能与配方合集 <a href="jeremybrasher-grokbot-skills.html">grokbot-skills</a> 与 <a href="siuserxiaowei-grokbot-recipes.html">grokbot-recipes</a>——这一类正在从「目录」长向「给 Bot 装能力」的技能层。</p>
     <p><strong>开源平替类（8 个）</strong>：数量与热度最大的一类。<a href="milind-soni-openmausbot.html">OpenMausBot</a>（29,795★）与正主同日诞生，<a href="elie222-rakazo.html">Rakazo</a>（10,698★）两天后跟进并做出了 iOS App，<a href="nightly-labs-openbot.html">openbot</a>（13,428★）走「聚合各家 agent CLI」的另一条路。要注意与 Dots 篇相同的提醒：头部平替的高星来自整个常驻智能体品类的声量，不全是 Grok Bot 带来的。其中 <a href="najmuzzaman-mohammad-gawkbot.html">gawkbot</a> 是特例——它 2026-03-25 就占用了「grok bot」这个名字，比官方产品还早数月，是撞名在先的先行项目。</p>
 
@@ -231,7 +231,7 @@
     <p>本站其他观测站设有图片 / 视频板块，收录用户用产品生图、生视频的社交帖。但 Grok Bot 本身不生成图片或视频——生图 / 生视频是同门 Grok Imagine 的产品线。按本站规则，没有真实材料就不建板块、不编造内容；这一节的缺席与「官方开源为零」一样，是调研结论的一部分。</p>
 
     <h2>八、结论与观察</h2>
-    <p><strong>第一，最早出发，生态却最「轻」。</strong>Grok Bot 比同类早了近一个月，但它的社区生态以配方、目录与平替为主，真正的对接项目只有一个。原因不难猜：没有公开 API、又随高价订阅分发，能真正上手的用户基数有限。</p>
+    <p><strong>第一，最早出发，生态却最「轻」。</strong>Grok Bot 比同类早了近一个月，但它的社区生态以配方、目录与平替为主，对接项目直到「类似仓库」专项补录后才成簇（11 个，且多为账号与额度工具）。原因不难猜：没有公开 API、又随高价订阅分发，能真正上手的用户基数有限。</p>
     <p><strong>第二，分享页是它独有的生态地貌。</strong>x.ai/bot 公开分享攒到数千条、需要两个目录来索引——这是 Muse、Dots、Cue 都没有的形态：成果页本身成了可传播、可抄作业的单位，中文配方库把它进一步变成了 Routine 模板。</p>
     <p><strong>第三，平替的时钟就是品类的时钟。</strong>同日诞生的 OpenMausBot、两天后的 Rakazo、次日的 openbot——与 Dots 发布当天的分钟级时间戳一样，说明「常驻 AI 队友」在 2026 年 8 月就已经被社区认定为品类，而不只是一个产品。</p>
     <p><strong>最后，一个总体判断：</strong>Grok Bot 的后续看三件事——接入范围会不会从 Heavy / Cursor 高价档下沉、x.ai/bot 分享生态会不会长成真正的 Bot 市集、以及 SpaceXAI 名义下它与 Cursor 的绑定会加深还是松动。本站将每日更新，持续跟踪入选项目的星数变化与新项目入选。</p>
