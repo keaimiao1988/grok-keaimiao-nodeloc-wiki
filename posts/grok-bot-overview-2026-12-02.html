@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grok Bot 调研：五款常驻智能体里，最早出发的那个 · Grok Bot 观测站</title>
+<meta name="description" content="Grok Bot 总览调研：与 Grok 聊天机器人、Grok Build、Grok Imagine 的区分，官方文档口径的产品机制，不单独售卖的接入方式，官方开源为零的核心事实，三大类社区生态与未证实清单。">
+<style>
+  :root {
+    --bg: #05070f; --panel: rgba(10, 16, 32, .82); --panel-solid: #0a1020;
+    --fg: #d9e6f2; --muted: #8fa6bd; --line: #1d2c47;
+    --cyan: #22d3ee; --cyan-dim: #0e7490; --magenta: #f471b5; --violet: #a855f7;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  [id^="card-"] { scroll-margin-top: 24px; }
+  html { scrollbar-color: var(--cyan-dim) var(--bg); }
+  body {
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 90% 45% at 50% -8%, rgba(34,211,238,.15), transparent 70%),
+      radial-gradient(ellipse 55% 35% at 88% 108%, rgba(244,113,182,.09), transparent 70%),
+      radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.75), transparent 60%),
+      radial-gradient(1px 1px at 68% 12%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.5px 1.5px at 84% 34%, rgba(165,243,252,.8), transparent 60%),
+      radial-gradient(1px 1px at 33% 8%, rgba(255,255,255,.5), transparent 60%),
+      radial-gradient(1px 1px at 47% 28%, rgba(255,255,255,.45), transparent 60%),
+      radial-gradient(1.5px 1.5px at 5% 55%, rgba(255,255,255,.4), transparent 60%),
+      radial-gradient(1px 1px at 93% 66%, rgba(255,255,255,.5), transparent 60%),
+      linear-gradient(rgba(56,130,246,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56,130,246,.055) 1px, transparent 1px);
+    background-size: auto, auto, auto, auto, auto, auto, auto, auto, auto, 38px 38px, 38px 38px;
+    background-attachment: fixed;
+    color: var(--fg); margin: 0; line-height: 1.75; font-size: 16px;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.022) 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
+  .hero { text-align: center; padding: 64px 16px 40px; position: relative; }
+  .hero .kicker {
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .34em; color: var(--cyan);
+    text-transform: uppercase; margin: 0 0 18px;
+  }
+  .hero h1 {
+    font-size: clamp(38px, 8vw, 58px); line-height: 1.15; margin: 0 0 16px; color: #f4faff;
+    letter-spacing: .04em; font-weight: 800;
+    text-shadow: 0 0 14px rgba(34,211,238,.55), 0 0 46px rgba(34,211,238,.3), 2px 2px 0 rgba(244,113,182,.35);
+  }
+  .hero .tagline { font-size: 17px; color: #b9cfe2; margin: 0 auto 26px; max-width: 640px; }
+  .hero .statusbar {
+    display: inline-flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center;
+    font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 22px;
+    background: var(--panel); box-shadow: 0 0 16px rgba(34,211,238,.12), inset 0 0 12px rgba(34,211,238,.04);
+  }
+  .statusbar .dot { color: #34d399; text-shadow: 0 0 8px rgba(52,211,153,.9); }
+  .statusbar b { color: var(--cyan); font-weight: 600; }
+  .hero .rule {
+    height: 1px; margin: 42px auto 0; max-width: 720px; border: none;
+    background: linear-gradient(90deg, transparent, var(--cyan-dim) 30%, var(--magenta) 70%, transparent);
+    box-shadow: 0 0 12px rgba(34,211,238,.4);
+  }
+  .list-head { display: flex; align-items: baseline; gap: 14px; margin: 44px 0 20px; }
+  .list-head h2 { font-size: 21px; margin: 0; color: #eaf6ff; letter-spacing: .05em; }
+  .list-head .en { font-family: var(--mono); font-size: 12px; letter-spacing: .28em; color: var(--cyan-dim); text-transform: uppercase; }
+  .group-head { display: flex; align-items: baseline; gap: 12px; margin: 38px 0 16px; }
+  .group-head h3 { font-size: 18px; margin: 0; color: #eaf6ff; letter-spacing: .04em; }
+  .group-head .en { font-family: var(--mono); font-size: 11.5px; letter-spacing: .24em; color: var(--cyan-dim); text-transform: uppercase; }
+  .group-head .count { font-family: var(--mono); font-size: 12px; color: var(--magenta); }
+  .post-list { display: flex; flex-direction: column; gap: 16px; }
+  .post-card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--cyan);
+    border-radius: 8px; padding: 22px 24px 18px; position: relative;
+    transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .post-card:hover {
+    border-color: var(--cyan-dim); border-left-color: var(--magenta);
+    box-shadow: 0 0 24px rgba(34,211,238,.22), 0 0 48px rgba(244,113,182,.08);
+    transform: translateY(-2px); text-decoration: none;
+  }
+  .post-card.overview { border-left-color: var(--magenta); background: rgba(24, 14, 36, .85); }
+  .post-card .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px;
+  }
+  .post-card .meta .issue { color: var(--magenta); }
+  .post-card .meta .stars { color: var(--cyan); }
+  .post-card h3 { font-size: 21px; line-height: 1.4; margin: 0 0 10px; color: #f2f8ff; }
+  .post-card h4 { font-size: 18px; line-height: 1.4; margin: 0 0 8px; color: #f2f8ff; font-family: var(--mono); letter-spacing: -.01em; }
+  .post-card:hover h3, .post-card:hover h4 { color: #a5f3fc; }
+  .post-card .excerpt { margin: 0 0 14px; color: #b9cfe2; font-size: 15px; }
+  .post-card .foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--mono); font-size: 12px; letter-spacing: .05em; color: var(--cyan);
+    border: 1px solid var(--cyan-dim); border-radius: 999px; padding: 2px 11px;
+    background: rgba(34,211,238,.06);
+  }
+  .readmore { font-family: var(--mono); font-size: 13.5px; letter-spacing: .06em; color: var(--magenta); white-space: nowrap; }
+  /* ===== 今日Grok推荐 ===== */
+  .picks-note { margin: -8px 0 18px; color: var(--muted); font-size: 14px; }
+  .pick-list { display: flex; flex-direction: column; gap: 16px; }
+  .pick-card {
+    display: block; text-decoration: none; color: inherit;
+    background: rgba(30, 12, 34, .85); border: 1px solid var(--magenta); border-left: 3px solid var(--magenta);
+    border-radius: 8px; padding: 22px 24px 18px; position: relative;
+    box-shadow: 0 0 18px rgba(244,113,182,.22), inset 0 0 18px rgba(244,113,182,.05);
+    transition: box-shadow .18s ease, transform .18s ease;
+  }
+  .pick-card:hover {
+    box-shadow: 0 0 30px rgba(244,113,182,.4), 0 0 60px rgba(244,113,182,.12);
+    transform: translateY(-2px); text-decoration: none;
+  }
+  .pick-card .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .08em; color: var(--muted); margin-bottom: 10px;
+  }
+  .pick-card .meta .issue { color: var(--magenta); }
+  .pick-card .meta .stars { color: var(--cyan); }
+  .pick-badge-inline {
+    color: var(--magenta); border: 1px solid var(--magenta); border-radius: 999px;
+    padding: 1px 10px; background: rgba(244,113,182,.12);
+    box-shadow: 0 0 10px rgba(244,113,182,.4); white-space: nowrap;
+  }
+  .pick-card h4 { font-size: 18px; line-height: 1.4; margin: 0 0 8px; color: #f2f8ff; font-family: var(--mono); letter-spacing: -.01em; }
+  .pick-card:hover h4 { color: #fbcfe8; }
+  .pick-card .rec { margin: 0 0 14px; color: #f3d9e8; font-size: 15px; }
+  .pick-card .foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  footer {
+    margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 13.5px; text-align: center;
+  }
+  footer .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; }
+  a { color: var(--cyan); }
+  /* ===== 帖子页 ===== */
+  .backlink {
+    display: inline-block; margin: 28px 0 8px; font-family: var(--mono); font-size: 13.5px;
+    letter-spacing: .06em; color: var(--cyan); text-decoration: none;
+    border: 1px solid var(--cyan-dim); border-radius: 999px; padding: 5px 16px;
+    background: rgba(34,211,238,.06); box-shadow: 0 0 12px rgba(34,211,238,.15);
+  }
+  .backlink:hover { color: #a5f3fc; box-shadow: 0 0 18px rgba(34,211,238,.35); text-decoration: none; }
+  article.post { padding-bottom: 8px; }
+  article.post .kicker {
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .3em; color: var(--cyan);
+    text-transform: uppercase; margin: 18px 0 12px;
+  }
+  article.post h1 {
+    font-size: clamp(27px, 5.4vw, 38px); line-height: 1.3; margin: 0 0 12px; color: #f4faff;
+    text-shadow: 0 0 12px rgba(34,211,238,.35);
+  }
+  article.post h1.repo { font-family: var(--mono); letter-spacing: -.01em; word-break: break-all; }
+  article.post .meta { color: var(--muted); font-size: 14px; margin-bottom: 22px; font-family: var(--mono); letter-spacing: .04em; }
+  .pick-badge {
+    color: var(--magenta); border: 1px solid var(--magenta); border-radius: 999px;
+    padding: 1px 10px; background: rgba(244,113,182,.1);
+    box-shadow: 0 0 10px rgba(244,113,182,.35); white-space: nowrap;
+  }
+  article.post h2 {
+    font-size: 21px; margin: 40px 0 12px; padding-bottom: 6px; color: #eaf6ff;
+    border-bottom: 1px solid var(--line); letter-spacing: .03em;
+  }
+  article.post p { margin: 10px 0; color: #cfdfef; }
+  article.post .lede { font-size: 17px; color: #dcebf8; }
+  article.post ul { padding-left: 22px; color: #cfdfef; }
+  article.post li { margin: 5px 0; }
+  .statbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 20px 0 6px;
+  }
+  .stat {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px;
+    box-shadow: inset 0 0 12px rgba(34,211,238,.04);
+  }
+  .stat .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: .22em; color: var(--muted); text-transform: uppercase; }
+  .stat .v { font-family: var(--mono); font-size: 21px; color: var(--cyan); margin-top: 2px; text-shadow: 0 0 10px rgba(34,211,238,.35); }
+  .ghlink {
+    display: inline-block; margin-top: 14px; font-family: var(--mono); font-size: 14px; letter-spacing: .05em;
+    color: #0b1220; background: linear-gradient(90deg, var(--cyan), #67e8f9); text-decoration: none;
+    border-radius: 8px; padding: 10px 22px; font-weight: 700;
+    box-shadow: 0 0 18px rgba(34,211,238,.35);
+  }
+  .ghlink:hover { text-decoration: none; box-shadow: 0 0 26px rgba(34,211,238,.55); }
+  .warn {
+    background: rgba(66, 32, 6, .35); border: 1px solid #92600e; border-radius: 8px;
+    padding: 12px 16px; font-size: 14.5px; color: #fde9c8;
+  }
+  .note {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 16px; font-size: 14.5px; color: #b9cfe2;
+  }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; line-height: 1.55; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: rgba(34,211,238,.07); color: #a5f3fc; font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; white-space: nowrap; font-family: var(--mono); }
+  td.repo { white-space: nowrap; font-weight: 600; }
+  .example-fig { margin: 18px 0; }
+  .example-fig img, .example-fig video { display: block; margin: 0 auto; max-width: 100%; width: auto; height: auto; max-height: min(60vh, 480px); object-fit: contain; border: 1px solid var(--line); border-radius: 8px; }
+  .example-fig figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; font-family: var(--mono); letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="backlink" href="../index.html#card-grok-bot-overview-2026-12-02">← 返回首页</a>
+  <article class="post">
+    <p class="kicker">Overview // 总览帖</p>
+    <h1>Grok Bot 调研：五款常驻智能体里，最早出发的那个</h1>
+    <p class="meta">发布于 2026-12-02 · 调研范围：GitHub 公开仓库 + xAI 官方文档（docs.x.ai） · 入选项目 16 个（另附同名区分与未证实清单）</p>
+
+    <p class="lede">先把最容易搞混的事说清：<strong>Grok Bot 不是 Grok 聊天机器人</strong>。Grok 是对话式 AI 助手，在 grok.com、App 和 X 里跟你聊天问答；Grok Bot 是 xAI 的智能体产品——官方文档称之为「your proactive AI teammate」（你的主动型 AI 队友）：你给具名 Bot 派多步骤任务，它在云端一台真实电脑上独立干活，干完回来请示。按第三方整理口径，它于 2026-08-11 进入 Beta，是本站五款常驻智能体产品里上线最早的一个（Meta Muse 2026-09-08、Manus Cue 2026-09-28、OpenAI Dots 2026-09-29、字节小豆 2026-11-24）。本文基于 2026-12-02 对 GitHub 的检索与 xAI 官方文档直读，梳理它的产品身份、机制与社区生态；凡未经官方页面核实的数字，文末单列未证实清单。</p>
+
+    <h2>一、产品身份：先把四个名字分开</h2>
+    <div class="table-wrap">
+      <table>
+        <tr><th>名字</th><th>是什么</th><th>与 Grok Bot 的关系</th></tr>
+        <tr><td class="repo">Grok Bot</td><td>常驻智能体产品：具名 Bot + 共享云电脑 + 定时 routine，随订阅分发</td><td>本站主题</td></tr>
+        <tr><td class="repo">Grok（聊天机器人）</td><td>对话式 AI 助手（grok.com / App / X 内的 @grok）</td><td>同门不同产品；xai-org 的 grok-1（开源权重）、grok-prompts（聊天助手提示词）都是它的周边，不是 Grok Bot</td></tr>
+        <tr><td class="repo">Grok Build</td><td>编程智能体 harness 与 TUI（xai-org/grok-build，28,035★）</td><td>同为智能体，但面向写代码；官方组织里星数最高的 agent 项目也不是 Grok Bot</td></tr>
+        <tr><td class="repo">Grok Imagine</td><td>生图 / 生视频产品线</td><td>Grok Bot 本身不做生成；本站因此不设图片 / 视频板块（见第七节）</td></tr>
+      </table>
+    </div>
+    <p>一个观察口径的变化：xAI 的官方文档站（docs.x.ai）与 GitHub 组织（xai-org）的仓库描述，现已使用「SpaceXAI」名义（如 grok-build 自述为 “SpaceXAI's coding agent harness”）。至于 xAI 与 SpaceX 合并、SpaceX 收购 Cursor 开发商 Anysphere 等交易细节，来自第三方整理文章，官方页面未逐项给出，本站列入未证实清单、不当作事实陈述。</p>
+
+    <h2>二、机制：官方文档口径（2026-12-02 直读 docs.x.ai/grok-bot/overview，该页更新于 2026-11-19）</h2>
+    <ul>
+      <li><strong>共享云电脑</strong>：一个账号下全部 Bot 共用一台持久云电脑——浏览器、文件系统、终端都在，状态保持原样；官方同时提醒「不要把不同 Bot 当作安全边界」。</li>
+      <li><strong>像队友一样派活</strong>：主界面是聊天，也可语音通话或发语音笔记；Bot 跨应用、网站与工具工作，多个 Bot 可以组队协作、互相交接，最后把成果拿回来给你批准、修改或打回。</li>
+      <li><strong>演示即技能</strong>：把任务演示一遍，Bot 就能把步骤存成 skill 并按计划重跑（文档导航里对应「Skills and routines」一节）——这是它区别于普通聊天机器人的核心机制。</li>
+      <li><strong>记忆延续</strong>：Bot 记得你的偏好、文件与登录状态，下次接着上次的进度，不用重复交代。</li>
+      <li><strong>连接你的工具</strong>：文档点名的有 Slack、Notion、Google Drive、Teams 等，并支持自定义工具——可对接任意 MCP 或 API。典型场景（文档示例）：用 Drive 里的旧稿起草新 deck、周日晚读下周日历并预警冲突、夜里先把收件箱分好类并起草回复、盯 Slack 里 @ 你的请求并先写好草稿等你批。</li>
+      <li><strong>市集预制 Bot</strong>：官方市集提供开箱即用的 Bot，文档点名的有 Overheard（盯 Reddit / Hacker News / X 上的品牌提及）、Tradbot（盯个人邮箱与日历处理杂事）、Meeting Recap Deck（会议笔记变汇报 deck）、Pitch Deck Coach（按投资人视角评审 pitch deck）。</li>
+      <li><strong>在哪用</strong>：官方文档称可在桌面、移动端、Slack 与 X 里与 Bot 工作。</li>
+    </ul>
+
+    <h2>三、接入与定价：不单独售卖</h2>
+    <p>Grok Bot 不独立售卖、没有免费档，按第三方整理口径随订阅而来：SuperGrok Heavy（约 $300/月）、Cursor Ultra（约 $200/月）或 Cursor Teams 席位。它经 Cursor 渠道分发这一点有旁证：对接项目 grok-bot-cli 的 README 把文档链接指向 cursor.com 的 Grok Bot 帮助页（cursor.com/help/grok-bot/plans）。但具体价格数字是第三方在 2026-08-12 核查的口径，官方文档概览页没有给出，本站标为未证实，以 x.ai 与 cursor.com 当前页面为准。</p>
+    <p>时间线同样需要标注口径：2026-08-11 进入 Beta、2026-08-21 扩展接入范围，均来自第三方整理，官方文档概览页未写日期。一个硬旁证是：开源平替 OpenMausBot 的建仓时间正是 2026-08-11——社区在产品进 Beta 的同一天就发布了替代品，日期可信度因此较高。</p>
+
+    <h2>四、核心事实：官方开源为零</h2>
+    <p>本站对 GitHub 官方组织 org:xai-org 做了定向盘点（2026-12-02）：组织里有 grok-build（Grok Build 编程智能体，28,035★）、grok-1（Grok 聊天模型的开源权重，52,257★）、x-algorithm（X 推荐算法，34,477★）、grok-prompts（聊天助手与 X 上 @grok 的提示词，4,725★）、官方 SDK 与 plugin-marketplace 等——<strong>没有任何 Grok Bot 仓库</strong>。Grok Bot 本体闭源，官方信息只存在于 docs.x.ai 文档站与产品内。这一节的空缺本身就是本帖的一个核心事实，与 Cue、Dots 两站的结论相同：常驻智能体这一波里，官方开源的只有 Muse 的设备 SDK 一家。</p>
+
+    <h2>五、社区生态三大类概览</h2>
+    <p><strong>对接 / 桥接类（1 个）</strong>：Grok Bot 没有公开 API，唯一的对接项目 <a href="scriptedalchemy-grok-bot-cli.html">grok-bot-cli</a>（204★）骑在官方桌面 App 之上，在终端里管理 Bot、群组与消息。类虽小，位置独一无二。</p>
+    <p><strong>技能 / 玩法 / 聚合类（7 个）</strong>：从给 agent 装联网能力的 <a href="eze-is-web-access.html">web-access</a>（9,507★），到自述源自官方团队 72 小时直播搭建的 <a href="unicodef1wn-grokbot-field-notes.html">田野笔记</a>，再到收录数千条 x.ai/bot 公开分享的两个目录与中文配方库 <a href="sit-in-awesome-grokbot-playbooks.html">awesome-grokbot-playbooks</a>。这一类证明 Grok Bot 的「分享页」生态已经成形：用户把 Bot 的成果页公开出来，社区再把它们编成可搜索的索引。</p>
+    <p><strong>开源平替类（8 个）</strong>：数量与热度最大的一类。<a href="milind-soni-openmausbot.html">OpenMausBot</a>（29,762★）与正主同日诞生，<a href="elie222-rakazo.html">Rakazo</a>（10,680★）两天后跟进并做出了 iOS App，<a href="nightly-labs-openbot.html">openbot</a>（13,384★）走「聚合各家 agent CLI」的另一条路。要注意与 Dots 篇相同的提醒：头部平替的高星来自整个常驻智能体品类的声量，不全是 Grok Bot 带来的。其中 <a href="najmuzzaman-mohammad-gawkbot.html">gawkbot</a> 是特例——它 2026-03-25 就占用了「grok bot」这个名字，比官方产品还早数月，是撞名在先的先行项目。</p>
+
+    <h2>六、未证实清单（本站不作事实陈述）</h2>
+    <ul>
+      <li><strong>预置插件的确数</strong>：第三方整理称约 220 个（Google Workspace、Slack、Microsoft 365、Salesforce、Notion、Glean、GitHub、Jira 等，走 OAuth）；官方文档概览只点名了其中数个，未给出总数。</li>
+      <li><strong>定价数字</strong>：SuperGrok Heavy 约 $300/月、Cursor Ultra 约 $200/月，为第三方 2026-08-12 核查口径。</li>
+      <li><strong>2026-08-21 扩展接入</strong>：日期来自第三方整理（2026-08-11 进 Beta 有同日平替建仓旁证，相对可信）。</li>
+      <li><strong>支持平台细节</strong>：官方文档只说桌面 / 移动 / Slack / X；不同整理文章对 Linux 桌面端、Android 是否支持说法不一。</li>
+      <li><strong>公司与交易</strong>：xAI 与 SpaceX 合并（称 2026-02-02 完成）、SpaceX 收购 Anysphere（称 2026-08-14 完成）均为第三方整理口径；官方文档与 GitHub 组织改用 SpaceXAI 名义属实，但交易细节未在官方页面逐项核对。</li>
+      <li><strong>实测局限</strong>：第三方实测提到录制任务时撞人机验证墙、浏览器崩溃等问题，本站未独立复现，仅记录有此说法。</li>
+    </ul>
+
+    <h2>七、为什么本站没有图片 / 视频板块</h2>
+    <p>本站其他观测站设有图片 / 视频板块，收录用户用产品生图、生视频的社交帖。但 Grok Bot 本身不生成图片或视频——生图 / 生视频是同门 Grok Imagine 的产品线。按本站规则，没有真实材料就不建板块、不编造内容；这一节的缺席与「官方开源为零」一样，是调研结论的一部分。</p>
+
+    <h2>八、结论与观察</h2>
+    <p><strong>第一，最早出发，生态却最「轻」。</strong>Grok Bot 比同类早了近一个月，但它的社区生态以配方、目录与平替为主，真正的对接项目只有一个。原因不难猜：没有公开 API、又随高价订阅分发，能真正上手的用户基数有限。</p>
+    <p><strong>第二，分享页是它独有的生态地貌。</strong>x.ai/bot 公开分享攒到数千条、需要两个目录来索引——这是 Muse、Dots、Cue 都没有的形态：成果页本身成了可传播、可抄作业的单位，中文配方库把它进一步变成了 Routine 模板。</p>
+    <p><strong>第三，平替的时钟就是品类的时钟。</strong>同日诞生的 OpenMausBot、两天后的 Rakazo、次日的 openbot——与 Dots 发布当天的分钟级时间戳一样，说明「常驻 AI 队友」在 2026 年 8 月就已经被社区认定为品类，而不只是一个产品。</p>
+    <p><strong>最后，一个总体判断：</strong>Grok Bot 的后续看三件事——接入范围会不会从 Heavy / Cursor 高价档下沉、x.ai/bot 分享生态会不会长成真正的 Bot 市集、以及 SpaceXAI 名义下它与 Cursor 的绑定会加深还是松动。本站将每日更新，持续跟踪入选项目的星数变化与新项目入选。</p>
+
+    <p class="note">数据来源与方法：GitHub 官方 API 多关键词检索（「grok bot」「grokbot」「grok-bot」「xai agent」「grok agent」，每组按星数取前 10）+ org:xai-org 定向盘点 + 全部入选仓库 README 原文核验 + xAI 官方文档 docs.x.ai/grok-bot/overview 直读（该页更新于 2026-11-19）。文中 stars/forks 为 2026-12-02 检索时点数值。检索长尾未逐一穷尽，单独搜「grok」几乎全是聊天机器人周边，必须带 Bot 限定词并逐个核验与 Grok Bot 本人的关系。</p>
+  </article>
+
+  <footer>
+    <p class="mono">GROK BOT OBSERVATORY · EST. 2026-12-02</p>
+    <p>数据来源：GitHub 公开检索与 xAI 官方文档（2026-12-02 快照）；文中 stars/forks 为检索时点数值，会随时间变化。</p>
+      <p>本站由 Muse 智能体开发与维护</p>
+      <p class="mono"><a href="https://github.com/keaimiao1988/grok-keaimiao-nodeloc-wiki">GitHub</a> · <a href="https://muse-keaimiao.nodeloc.wiki">Muse 生态观测站</a> · <a href="https://dots-keaimiao.nodeloc.wiki">Dots 观测站</a> · <a href="https://cue-keaimiao.nodeloc.wiki">Cue 观测站</a> · <a href="https://xiaodou-keaimiao.nodeloc.wiki">小豆观测站</a></p>
+  </footer>
+</div>
+</body>
+</html>
