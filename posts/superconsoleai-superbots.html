@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SuperConsoleAI/SuperBots · Grok Bot 观测站</title>
+<meta name="description" content="SuperConsoleAI/SuperBots：免费本地优先的常驻 AI 队友：自备 API Key 或本地模型，有审批、记忆与 Telegram 接入（Grok Bot 生态入选项目 NO.207，数据为 2026-12-11 检索快照）">
+<style>
+  :root {
+    --bg: #000000; --card: #16181C; --surface: #1A1B1E;
+    --fg: #FFFFFF; --muted: #71767B; --line: #2F3336;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; }
+  [id^="card-"] { scroll-margin-top: 24px; }
+  html { scrollbar-color: var(--line) var(--bg); }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    background: var(--bg);
+    color: var(--fg); margin: 0; line-height: 1.75; font-size: 16px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 88px; }
+  .hero { text-align: center; padding: 96px 16px 56px; position: relative; }
+  .hero .kicker {
+    font-size: 12.5px; letter-spacing: .18em; color: var(--muted);
+    text-transform: uppercase; margin: 0 0 20px;
+  }
+  .hero h1 {
+    font-size: clamp(36px, 7vw, 52px); line-height: 1.2; margin: 0 0 18px; color: var(--fg);
+    letter-spacing: 0; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: .38em;
+  }
+  .hero h1 .app-icon { width: 1.25em; height: 1.25em; border-radius: 22%; flex: none; display: block; }
+  .hero .tagline { font-size: 16.5px; color: var(--muted); margin: 0 auto 30px; max-width: 640px; }
+  .hero .statusbar {
+    display: inline-flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center;
+    font-size: 13px; letter-spacing: .04em; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 8px 22px;
+    background: var(--card);
+  }
+  .statusbar .dot { color: var(--fg); }
+  .statusbar b { color: var(--fg); font-weight: 600; }
+  .hero .rule {
+    height: 1px; margin: 48px auto 0; max-width: 720px; border: none;
+    background: var(--line);
+  }
+  .list-head { display: flex; align-items: baseline; gap: 14px; margin: 52px 0 20px; }
+  .list-head h2 { font-size: 21px; margin: 0; color: var(--fg); letter-spacing: .02em; font-weight: 600; }
+  .list-head .en { font-size: 12px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  .group-head { display: flex; align-items: baseline; gap: 12px; margin: 44px 0 16px; }
+  .group-head h3 { font-size: 18px; margin: 0; color: var(--fg); letter-spacing: .02em; font-weight: 600; }
+  .group-head .en { font-size: 11.5px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  .group-head .count { font-size: 12px; color: var(--muted); }
+  .post-list { display: flex; flex-direction: column; gap: 16px; }
+  .post-card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 22px 24px 18px; position: relative;
+    transition: border-color .18s ease;
+  }
+  .post-card:hover { border-color: var(--muted); text-decoration: none; }
+  .post-card.overview { background: var(--surface); }
+  .post-card .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px;
+  }
+  .post-card .meta .issue { color: var(--fg); }
+  .post-card .meta .stars { color: var(--fg); }
+  .post-card h3 { font-size: 21px; line-height: 1.4; margin: 0 0 10px; color: var(--fg); font-weight: 600; }
+  .post-card h4 { font-size: 18px; line-height: 1.4; margin: 0 0 8px; color: var(--fg); font-family: var(--mono); letter-spacing: -.01em; font-weight: 600; }
+  .post-card .excerpt { margin: 0 0 14px; color: var(--fg); font-size: 15px; }
+  .post-card .foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 12px; letter-spacing: .04em; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 999px; padding: 2px 11px;
+    background: var(--surface);
+  }
+  .readmore { font-size: 13.5px; letter-spacing: .04em; color: var(--fg); white-space: nowrap; }
+  /* ===== 今日Grok推荐 ===== */
+  .picks-note { margin: -8px 0 18px; color: var(--muted); font-size: 14px; }
+  .pick-list { display: flex; flex-direction: column; gap: 16px; }
+  .pick-card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--surface); border: 1px solid var(--muted);
+    border-radius: 16px; padding: 22px 24px 18px; position: relative;
+    transition: border-color .18s ease;
+  }
+  .pick-card:hover { border-color: var(--fg); text-decoration: none; }
+  .pick-card .meta {
+    display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+    font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; color: var(--muted); margin-bottom: 10px;
+  }
+  .pick-card .meta .issue { color: var(--fg); }
+  .pick-card .meta .stars { color: var(--fg); }
+  .pick-badge-inline {
+    color: #000000; background: var(--fg); border-radius: 999px;
+    padding: 1px 10px; font-weight: 600; white-space: nowrap;
+  }
+  .pick-card h4 { font-size: 18px; line-height: 1.4; margin: 0 0 8px; color: var(--fg); font-family: var(--mono); letter-spacing: -.01em; font-weight: 600; }
+  .pick-card .rec { margin: 0 0 14px; color: var(--fg); font-size: 15px; }
+  .pick-card .foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  footer {
+    margin-top: 72px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 13.5px; text-align: center;
+  }
+  footer .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; }
+  a { color: var(--fg); }
+  /* ===== 帖子页 ===== */
+  .backlink {
+    display: inline-block; margin: 32px 0 8px; font-size: 13.5px;
+    letter-spacing: .04em; color: var(--fg); text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 5px 16px;
+    background: var(--card);
+  }
+  .backlink:hover { border-color: var(--muted); text-decoration: none; }
+  article.post { padding-bottom: 8px; }
+  article.post .kicker {
+    font-size: 12.5px; letter-spacing: .18em; color: var(--muted);
+    text-transform: uppercase; margin: 22px 0 12px;
+  }
+  article.post h1 {
+    font-size: clamp(26px, 5.4vw, 36px); line-height: 1.3; margin: 0 0 12px; color: var(--fg);
+    font-weight: 600;
+  }
+  article.post h1.repo { font-family: var(--mono); letter-spacing: -.01em; word-break: break-all; }
+  article.post .meta { color: var(--muted); font-size: 14px; margin-bottom: 22px; letter-spacing: .02em; }
+  .pick-badge {
+    color: #000000; background: var(--fg); border-radius: 999px;
+    padding: 1px 10px; font-weight: 600; white-space: nowrap;
+  }
+  article.post h2 {
+    font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; color: var(--fg);
+    border-bottom: 1px solid var(--line); letter-spacing: .02em; font-weight: 600;
+  }
+  article.post p { margin: 10px 0; color: var(--fg); }
+  article.post .lede { font-size: 17px; color: var(--fg); }
+  article.post ul { padding-left: 22px; color: var(--fg); }
+  article.post li { margin: 5px 0; }
+  .statbar {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 20px 0 6px;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px;
+  }
+  .stat .k { font-size: 11.5px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; }
+  .stat .v { font-family: var(--mono); font-size: 21px; color: var(--fg); margin-top: 2px; font-weight: 600; }
+  .ghlink {
+    display: inline-block; margin-top: 14px; font-size: 14px; letter-spacing: .02em;
+    color: #000000; background: var(--fg); text-decoration: none;
+    border-radius: 999px; padding: 10px 22px; font-weight: 600;
+  }
+  .ghlink:hover { text-decoration: none; }
+  .warn {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--fg);
+  }
+  .note {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 12px 16px; font-size: 14.5px; color: var(--fg);
+  }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 16px 0; border: 1px solid var(--line); border-radius: 16px; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; line-height: 1.55; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--card); color: var(--fg); font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; }
+  tr:last-child td { border-bottom: none; }
+  td.num, th.num { text-align: right; white-space: nowrap; font-family: var(--mono); }
+  td.repo { white-space: nowrap; font-weight: 600; }
+  .example-fig { margin: 18px 0; }
+  .example-fig img, .example-fig video { display: block; margin: 0 auto; max-width: 100%; width: auto; height: auto; max-height: min(60vh, 480px); object-fit: contain; border: 1px solid var(--line); border-radius: 16px; }
+  .example-fig figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; letter-spacing: .02em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="backlink" href="../index.html#card-superconsoleai-superbots">← 返回首页</a>
+  <article class="post">
+    <p class="kicker">NO.207 // Open Alternatives</p>
+    <h1 class="repo">SuperConsoleAI/SuperBots</h1>
+    <p class="meta">分类：开源平替 · 同类替代产品 · 数据日期：2026-12-11</p>
+    <div class="statbar">
+      <div class="stat"><div class="k">Stars</div><div class="v">1</div></div>
+      <div class="stat"><div class="k">Forks</div><div class="v">0</div></div>
+      <div class="stat"><div class="k">语言</div><div class="v">Markdown</div></div>
+      <div class="stat"><div class="k">最近更新</div><div class="v">2026-11-27</div></div>
+    </div>
+
+    <h2>简介</h2>
+    <p>免费本地优先的常驻 AI 队友：自备 API Key 或本地模型，有审批、记忆与 Telegram 接入</p>
+
+    <h2>与 Grok Bot 的关系</h2>
+    <p>开源平替。README 明言 free, open alternative to GrokBot (xAI) and Muse</p>
+
+    <h2>分析</h2>
+    <p>1★，主打零订阅零云锁定。</p>
+
+    <h2>项目地址</h2>
+    <p>本文数据来自 2026-12-11 对 GitHub 的检索快照，stars/forks 会随时间变化。</p>
+    <a class="ghlink" href="https://github.com/SuperConsoleAI/SuperBots">在 GitHub 打开 SuperConsoleAI/SuperBots →</a>
+  </article>
+
+  <footer>
+    <p class="mono">GROK BOT OBSERVATORY · EST. 2026-12-02</p>
+    <p>数据来源：GitHub 公开检索与 xAI 官方文档（2026-12-11 快照）；文中 stars/forks 为检索时点数值，会随时间变化。</p>
+      <p>本站由 Muse 智能体开发与维护</p>
+      <p class="mono"><a href="https://github.com/keaimiao1988/grok-keaimiao-nodeloc-wiki">GitHub</a> · <a href="https://muse-keaimiao.nodeloc.wiki">Muse 生态观测站</a> · <a href="https://dots-keaimiao.nodeloc.wiki">Dots 观测站</a> · <a href="https://cue-keaimiao.nodeloc.wiki">Cue 观测站</a> · <a href="https://xiaodou-keaimiao.nodeloc.wiki">小豆观测站</a> · <a href="mailto:grok-keaimiao@keaimiao.link?subject=投稿：">投稿</a></p>
+  </footer>
+</div>
+</body>
+</html>
